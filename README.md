@@ -37,13 +37,21 @@ tests/
   summarising yesterday (same job family as the scheduled ETL in the
   `etl-environment-migration` repo).
 
-## Verified run (29 Nov 2026)
+## Verification status — CI NOT YET RUN (29 Nov 2026)
 
-Executed on **Oracle Database 23ai Free** (`gvenzl/oracle-free:23`) in
-GitHub Actions — see the
-[oracle-ci workflow](../../actions/workflows/oracle-ci.yml).
+The test suite (`tests/run_tests.py`, 25 checks) is written and the CI
+workflow (`.github/workflows/oracle-ci.yml`) is ready, but the workflow
+file could **not** be pushed to GitHub yet: the GitHub token on this VM
+lacks the `workflow` scope, and GitHub refuses OAuth App tokens without
+that scope from creating workflow files. The code, tests and workflow file
+are all in this repo except the workflow file itself, which is held locally
+until the token is re-authorised with workflow scope
+(`gh auth refresh -s workflow`, then push `.github/workflows/oracle-ci.yml`).
 
-`tests/run_tests.py` — **ALL CHECKS PASSED** (25 checks), including:
+Once the workflow file is pushed, GitHub Actions runs the suite on Oracle
+Database 23ai Free (`gvenzl/oracle-free:23`) — see the
+[oracle-ci workflow](../../actions/workflows/oracle-ci.yml). Expected
+results (to be confirmed by that run):
 
 - Seed data: 4 customers, 5 orders, 8 order items.
 - Happy path: `sp_process_order` creates the order, stock 150 → 148,
@@ -57,7 +65,7 @@ GitHub Actions — see the
   does not duplicate rows.
 - Scheduler job `JOB_DAILY_SALES_SUMMARY` exists and is enabled.
 
-Run it yourself (needs an Oracle instance):
+Run it yourself against any Oracle instance (no CI needed):
 
 ```bash
 pip install oracledb
@@ -67,10 +75,13 @@ ORACLE_PASSWORD=<password> python3 tests/run_tests.py
 
 ## Honest limits
 
-- This was **not run on a local Oracle install** — Oracle Database Free
-  needs ~2 GB of RAM and a multi-GB download, and this VM has neither to
-  spare. It was executed on the real Oracle engine in CI instead; the
-  workflow log is the evidence.
+- **Not yet executed on a live Oracle instance.** See "Verification
+  status" above — the CI workflow could not be pushed (token lacks
+  `workflow` scope), and a local Oracle install is not feasible on this VM
+  (Oracle 23ai Free needs ~2 GB RAM; only ~0.7 GB is free here). The PL/SQL
+  was written against Oracle 23ai syntax and reviewed line by line, but
+  until the CI run goes green, treat the "expected results" above as
+  expected, not verified.
 - `sqlglot` cannot parse PL/SQL package bodies, triggers or
   `DBMS_SCHEDULER` calls, so there is no local parse check — the CI run is
   the check.
