@@ -1,0 +1,34 @@
+name: Oracle PL/SQL tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23
+        ports:
+          - 1521:1521
+        env:
+          ORACLE_PASSWORD: TestPass123
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install oracledb
+      - name: Run PL/SQL tests on Oracle Database 23ai Free
+        env:
+          ORACLE_HOST: localhost
+          ORACLE_PORT: 1521
+          ORACLE_SERVICE: FREEPDB1
+          ORACLE_USER: system
+          ORACLE_PASSWORD: TestPass123
+        run: python3 tests/run_tests.py
