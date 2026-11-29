@@ -2,7 +2,8 @@
 
 Oracle PL/SQL for the e-commerce order domain: a package with transactional
 stored procedures and functions, an audit trigger, and a scheduled job —
-run for real on Oracle Database 23ai Free.
+written for Oracle Database 23ai Free (CI execution pending — see
+"Verification status" below).
 
 ## Layout
 
@@ -16,7 +17,7 @@ sql/
   05_scheduler_job.sql          DBMS_SCHEDULER daily job
 tests/
   run_tests.py                  test runner (python-oracledb, thin mode)
-.github/workflows/oracle-ci.yml CI: Oracle 23ai Free + test suite
+.github/workflows/oracle-ci.yml CI: Oracle 23ai Free + test suite (file held locally — see below)
 ```
 
 ## What it covers
